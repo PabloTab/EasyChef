@@ -13,7 +13,11 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { authService } from '../services/authService';
+import { auth } from '../config/firebase';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
 import { BudgetRange, User } from '../types';
 import { RootStackParamList } from '../navigation/types';
 
@@ -49,34 +53,90 @@ export default function OnboardingScreen() {
     }
   };
 
+  // const handleAuth = async () => {
+  //   if (!email || !password) {
+  //     Alert.alert('Error', 'Please enter email and password');
+  //     return;
+  //   }
+
+  //   setLoading(true);
+  //   try {
+  //     let user;
+  //     if (isSignUp) {
+  //       user = await authService.signUp(email, password);
+  //       await authService.createUserProfile(user.uid, {
+  //         id: user.uid,
+  //         email,
+  //         householdSize: parseInt(householdSize) || 2,
+  //         budgetRange,
+  //         preferences: preferences.length > 0 ? preferences : undefined,
+  //       });
+  //     } else {
+  //       user = await authService.signIn(email, password);
+  //     }
+  //     navigation.replace('MainTabs');
+  //   } catch (error: any) {
+  //     Alert.alert('Error', error.message || 'Authentication failed');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleAuth = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please enter email and password');
       return;
     }
-
+  
     setLoading(true);
+  
     try {
-      let user;
+      let userCredential;
+  
       if (isSignUp) {
-        user = await authService.signUp(email, password);
-        await authService.createUserProfile(user.uid, {
-          id: user.uid,
+        // SIGN UP
+        userCredential = await createUserWithEmailAndPassword(
+          auth,
           email,
-          householdSize: parseInt(householdSize) || 2,
-          budgetRange,
-          preferences: preferences.length > 0 ? preferences : undefined,
-        });
+          password
+        );
+  
+        const user = userCredential.user;
+  
+        // OPTIONAL: create Firestore profile later
+        // await createUserProfile(user.uid, {
+        //   email,
+        //   householdSize: parseInt(householdSize) || 2,
+        //   budgetRange,
+        //   preferences,
+        // });
+  
       } else {
-        user = await authService.signIn(email, password);
+        // SIGN IN
+        userCredential = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
       }
-      navigation.replace('MainTabs');
+  
+      if (isSignUp && step === 1) {
+        setStep(2);
+      } else {
+        navigation.replace('MainTabs');
+      }
+      
+  
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Authentication failed');
+      Alert.alert(
+        isSignUp ? 'Sign up failed' : 'Sign in failed',
+        error.message
+      );
     } finally {
       setLoading(false);
     }
   };
+  
 
   if (step === 1) {
     return (

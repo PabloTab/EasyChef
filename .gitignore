@@ -3,6 +3,7 @@ node_modules/
 .expo-shared/
 dist/
 npm-debug.*
+*.ts
 *.jks
 *.p8
 *.p12
@@ -14,4 +15,4 @@ web-build/
 .DS_Store
 .env.local
 .env.*.local
-firebase-config.json
+firebase_config.json

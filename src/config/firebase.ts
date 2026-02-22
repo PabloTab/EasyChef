@@ -1,32 +1,19 @@
-import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
-import { getAuth, Auth } from 'firebase/auth';
-import { getFirestore, Firestore } from 'firebase/firestore';
+// Source - https://stackoverflow.com/a
+// Posted by harsh_v
+// Retrieved 2026-01-20, License - CC BY-SA 4.0
 
-// Firebase configuration
-// NOTE: In production, replace these with your actual Firebase config
-// You can get this from Firebase Console > Project Settings > General > Your apps
-const firebaseConfig = {
-  apiKey: "your-api-key",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "your-app-id"
-};
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+import { initializeApp } from "firebase/app";
+//@ts-ignore
+import { getReactNativePersistence, initializeAuth } from 'firebase/auth';
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from 'firebase/storage';
+const firebaseConfig = require('@/firebase_config.json')
 
-let app: FirebaseApp;
-let auth: Auth;
-let db: Firestore;
+const app = initializeApp(firebaseConfig);
 
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-} else {
-  app = getApps()[0];
-  auth = getAuth(app);
-  db = getFirestore(app);
-}
-
-export { auth, db };
-export default app;
+export const auth = initializeAuth(app, {
+  persistence: getReactNativePersistence(ReactNativeAsyncStorage),
+});
+export const db = getFirestore(app);
+export const storage = getStorage(app);
